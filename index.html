@@ -80,6 +80,17 @@
       flex-wrap: wrap;
     }
 
+    .divider {
+      border: 0;
+      border-top: 1px solid var(--border);
+      margin: 24px 0;
+    }
+
+    .rtl-text {
+      direction: rtl;
+      text-align: right;
+    }
+
     button {
       min-height: 44px;
       min-width: 120px;
@@ -125,21 +136,35 @@
     <p>Copy the command below and paste it into your terminal:</p>
 
     <div class="code-box">
-      <code id="cmd">sudo apt update && sudo apt install -y open-vm-tools open-vm-tools-desktop && gsettings set org.gnome.desktop.interface enable-animations false && sudo reboot</code>
+      <code id="cmd1">sudo apt update && sudo apt install -y open-vm-tools open-vm-tools-desktop && gsettings set org.gnome.desktop.interface enable-animations false && sudo reboot</code>
     </div>
 
     <div class="actions">
-      <button id="copyBtn" type="button">Copy Command</button>
-      <span id="status" class="status" role="status" aria-live="polite"></span>
+      <button type="button" data-copy-target="cmd1" data-status-target="status1">Copy Command</button>
+      <span id="status1" class="status" role="status" aria-live="polite"></span>
     </div>
+
+    <hr class="divider" />
+
+    <section aria-labelledby="ubuntu-opt-heading">
+      <h2 id="ubuntu-opt-heading" class="rtl-text" style="margin: 0 0 8px; font-size: 1.15rem; font-weight: 700;">2. تحسين Ubuntu نفسه</h2>
+      <p class="rtl-text">افتح Terminal ونفّذ:</p>
+
+      <div class="code-box">
+        <code id="cmd2">sudo apt update
+sudo apt upgrade -y
+sudo apt autoremove -y
+sudo apt clean</code>
+      </div>
+
+      <div class="actions">
+        <button type="button" data-copy-target="cmd2" data-status-target="status2">Copy Command</button>
+        <span id="status2" class="status" role="status" aria-live="polite"></span>
+      </div>
+    </section>
   </main>
 
   <script>
-    const copyBtn = document.getElementById("copyBtn");
-    const cmdEl = document.getElementById("cmd");
-    const statusEl = document.getElementById("status");
-    const commandText = cmdEl.textContent.trim();
-
     function fallbackCopy(text) {
       const textarea = document.createElement("textarea");
       textarea.value = text;
@@ -153,7 +178,8 @@
       return ok;
     }
 
-    copyBtn.addEventListener("click", async () => {
+    async function copyCommand(btn, cmdEl, statusEl) {
+      const commandText = cmdEl.textContent.trim();
       let copied = false;
       try {
         if (navigator.clipboard && window.isSecureContext) {
@@ -167,17 +193,23 @@
       }
 
       if (copied) {
-        copyBtn.textContent = "Copied!";
-        copyBtn.classList.add("copied");
+        btn.textContent = "Copied!";
+        btn.classList.add("copied");
         statusEl.textContent = "Command copied to clipboard.";
         setTimeout(() => {
-          copyBtn.textContent = "Copy Command";
-          copyBtn.classList.remove("copied");
+          btn.textContent = "Copy Command";
+          btn.classList.remove("copied");
           statusEl.textContent = "";
         }, 2500);
       } else {
         statusEl.textContent = "Copy failed. Please select and copy manually.";
       }
+    }
+
+    document.querySelectorAll("button[data-copy-target]").forEach((btn) => {
+      const cmdEl = document.getElementById(btn.dataset.copyTarget);
+      const statusEl = document.getElementById(btn.dataset.statusTarget);
+      btn.addEventListener("click", () => copyCommand(btn, cmdEl, statusEl));
     });
   </script>
 </body>
